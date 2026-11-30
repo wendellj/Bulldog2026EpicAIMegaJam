@@ -10,7 +10,7 @@ def call_unreal(module: str, function: str, args: dict = None) -> dict:
         args = {}
 
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    s.settimeout(60)
+    s.settimeout(300)  # Increased from 60s to 300s for material compiles
     s.connect(('127.0.0.1', 12029))
 
     request = {
@@ -43,7 +43,7 @@ def call_unreal(module: str, function: str, args: dict = None) -> dict:
 def exec_python(code: str) -> dict:
     """Execute arbitrary Python code in Unreal."""
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    s.settimeout(60)
+    s.settimeout(300)  # Increased from 60s to 300s for material compiles
     s.connect(('127.0.0.1', 12029))
 
     request = {'type': 'python', 'code': code}
@@ -57,7 +57,15 @@ def exec_python(code: str) -> dict:
         response += chunk
     s.close()
 
-    return json.loads(response.decode())
+    # Handle truncated responses from large log outputs
+    try:
+        return json.loads(response.decode())
+    except json.JSONDecodeError as e:
+        return {
+            'success': False,
+            'message': f'Truncated response (incomplete JSON): {e}',
+            'raw_response': response.decode()[:500]
+        }
 
 # Shorthand functions for common domains
 def actor(action: str, **kwargs) -> dict:

@@ -339,3 +339,8 @@ NSF_Deliverables/
 # Build scripts at root (keep only in Game/)
 build_*.bat
 update_*.ps1
+ 
+# === LOCAL MACHINE STATE === 
+Game/Config/DefaultEditorPerProjectUserSettings.ini 
+concat_*.txt 
+Game/.Aura/ 

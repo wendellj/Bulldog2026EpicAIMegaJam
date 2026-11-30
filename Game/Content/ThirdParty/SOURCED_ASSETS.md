@@ -15,8 +15,18 @@ Per MegaJam Rule 15(c), the following third-party assets are used in this submis
 | UI Audio Pack | Kenney | CC0 1.0 | https://kenney.nl/assets/ui-audio |
 | Modular SciFi MegaKit | Quaternius | CC0 1.0 | https://quaternius.com |
 | OCR-A Font | Matthew Skala | CC0 / OFL | https://github.com/google/fonts/tree/main/ofl/ocr |
-| LPGenericPropsSet06 | Brian (Team) | Team Asset | Street props, materials |
-| CliffPath Level | Rob (Team) | Team Asset | Cliff rock-dodge level, falling rocks, audio |
+| Desert Western Cliff | Quixel Megascans / Fab | Fab Standard License | https://www.fab.com (free) |
+| Military Duckboard Wood | Quixel Megascans / Fab | Fab Standard License | https://www.fab.com (free) |
+| LPGenericPropsSet06 | UE Marketplace | Marketplace EULA | https://unrealengine.com/marketplace/en-US/product/lpgenericpropsset06 |
+
+## Team-Created Assets
+
+| Asset | Creator | Notes |
+|-------|---------|-------|
+| CliffPath Level | Rob | Cliff rock-dodge level, falling rocks, audio, hiker meshes |
+| CanyonBridge (beam, slat) | ln37 | Bridge FBX meshes |
+| TheFall Level | Team | Nakatomi tower, LA panorama |
+| CarHop Level | Team | Car platforms, jump mechanics |
 
 ## Engine Plugins
 
@@ -30,18 +40,23 @@ Per MegaJam Rule 15(c), the following third-party assets are used in this submis
 
 | Tool | Provider | Usage |
 |------|----------|-------|
-| Claude Code | Anthropic | Blueprint automation, level design, documentation |
-| GenOrca MCP Server | zenoengine | Unreal Editor automation via MCP protocol |
+| Claude Code (Opus 4.5) | Anthropic | Blueprint automation, level design, C++ scaffolding, documentation, project management |
+| GenOrca/UnrealMCPython MCP | zenoengine | Unreal Editor automation via MCP (actor spawning, materials, Blueprint graph construction) |
+| metavr MCP | Meta | Meta Quest documentation search, device management, Perfetto performance tracing |
+| Discord MCP | iqai | Team standup automation, devlog channel posting |
+| Aura | tryaura.dev | AI teammate for Unreal Engine development |
+| Hyper3D Rodin | Hyper3D | AI 3D model generation (text-to-3D, image-to-3D) with FBX/GLB export |
+| Tripo AI / Meshy AI | Tripo/Meshy | 3D model generation prompts prepared (for control panel props) |
 
 ## Asset Locations in Project
 
 ```
 Content/ThirdParty/
-├── Kenney_SpaceStation/      # Space station modular pieces
-├── Kenney_CityKitIndustrial/ # City/street assets
-├── Kenney_UIAudio/           # Button clicks, switches
-├── Quaternius_SciFiMegaKit/  # Sci-fi interior pieces
-└── GrandCanyonRocks/         # Canyon/cliff meshes (Fab)
+├── GrandCanyonRocks/         # Canyon/cliff meshes (Fab/Megascans)
+└── LPGenericPropsSet06/      # Street props, buildings (UE Marketplace)
+
+Content/ColdStart/Audio/      # Kenney UI Audio (CC0)
+Content/DirectorsCut/         # Team-created levels and assets
 ```
 
 ## License Compliance
