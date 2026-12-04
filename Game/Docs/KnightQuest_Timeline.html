@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Knight Quest — Issue Timeline &amp; Burndown</title>
+<style>
+  :root{
+    --ink:#1b1f24; --muted:#5b6570; --line:#d8dee6; --bg:#ffffff; --panel:#f6f8fa;
+    --open:#b87700; --closed:#41a161; --dead:#c0392b; --ideal:#4a90e2;
+    --cs:#4a90e2; --other:#9aa5b1; --merge:#7b68ee;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:36px 44px 60px;background:var(--bg);color:var(--ink);
+       font:14px/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  h1{font-size:24px;margin:0 0 4px;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 22px}
+  h2{font-size:15px;margin:34px 0 2px;letter-spacing:.02em;text-transform:uppercase;color:#2c333a}
+  .hint{color:var(--muted);font-size:12px;margin:0 0 10px}
+  .cards{display:flex;flex-wrap:wrap;gap:12px}
+  .card{flex:1 1 150px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+  .card .k{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .card .v{font-size:22px;font-weight:600;margin-top:2px}
+  .card .n{font-size:11px;color:var(--muted)}
+  svg{display:block;max-width:100%;height:auto;font-family:inherit}
+  .foot{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+  .foot b{color:#2c333a}
+  @media print{body{padding:14px}h2{page-break-after:avoid}svg{page-break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<h1>Knight Quest — issue timeline &amp; burndown</h1>
+<p class="sub">BulldogMegaJam · <code>wendellj/Bulldog2026EpicAIMegaJam</code> · milestone&nbsp;#1 due <b>7 Dec 2026</b> · two scenarios tracked: <b>Cold Start v2</b> and <b>Knight Quest</b> · data read from git and the GitHub API on <b>4 Dec 2026</b></p>
+
+<div class="cards">
+  <div class="card"><div class="k">In milestone</div><div class="v">28</div><div class="n">of 30 knight-quest issues</div></div>
+  <div class="card"><div class="k">Closed</div><div class="v" style="color:var(--closed)">13</div><div class="n">51 story points</div></div>
+  <div class="card"><div class="k">Open</div><div class="v" style="color:var(--open)">15</div><div class="n">59 story points</div></div>
+  <div class="card"><div class="k">Scope burned</div><div class="v">46%</div><div class="n">51 of 110 points</div></div>
+  <div class="card"><div class="k">Postponed</div><div class="v" style="color:#8b94a3">2</div><div class="n">13 points cut (#32, #33)</div></div>
+  <div class="card"><div class="k">Commits</div><div class="v">42</div><div class="n">29 Oct – 29 Nov</div></div>
+  <div class="card"><div class="k">Cold Start v2</div><div class="v" style="color:var(--cs)">10</div><div class="n">commits, 4 – 15 Nov</div></div>
+  <div class="card"><div class="k">Merges</div><div class="v" style="color:var(--merge)">0</div><div class="n">no merge commits, no PRs</div></div>
+</div>
+
+<h2>1 · Burndown — remaining story points</h2>
+<p class="hint">y = story points still open on the Knight Quest milestone. Solid = actual; dashed = ideal straight-line burn to the 7 Dec deadline.</p>
+<svg id="burndown" viewBox="0 0 1040 300" width="1040" height="300" role="img" aria-label="Burndown chart"></svg>
+
+<h2>2 · Activity — commits by scenario</h2>
+<p class="hint">Stacked commits per day: grey = setup, admin and docs; blue = Cold Start v2; amber = Knight Quest. The thin lane above the bars is reserved for merge commits.</p>
+<svg id="activity" viewBox="0 0 1040 260" width="1040" height="260" role="img" aria-label="Commit activity by scenario"></svg>
+
+<h2>3 · Issue schedule</h2>
+<p class="hint">One row per Knight Quest issue. Green = closed on 30 Nov; amber = still open at the report date; dashed grey = postponed out of the milestone on 4 Dec; the red rule is the 7 Dec deadline.</p>
+<svg id="gantt" viewBox="0 0 1040 640" width="1040" height="640" role="img" aria-label="Issue Gantt chart"></svg>
+
+<p class="foot">
+<b>Where this comes from.</b> Issue numbers, titles, states, creation and close dates and the <code>size/*</code> story-point labels were read from <code>gh issue list --state all</code> against the public repository. The burndown plots remaining open points on the Knight Quest milestone only; the 17 unlabelled team/admin issues (#1–#17) carry no story points and are excluded.
+<br><br>
+<b>Read the dates with one caveat.</b> All 27 Knight Quest issues were filed within 90 seconds of each other on 30 Nov 2026, between 03:00:39 and 03:02:04 UTC, and the 13 closed ones were closed one to three seconds after being created. That is retroactive ticket-filing: the work was done first and the tracker was populated afterwards, so the issue dates record when the backlog was written down, not when the work happened. The real execution history is the commit graph in chart 2, which runs 29 Oct → 29 Nov.
+<br><br>
+<b>Cold Start v2.</b> Ten commits between 4 and 15 November touch Cold Start paths — the previous jam scenario (<code>L_ColdStart_V2</code>, <code>BP_VRPawn_ISDK</code>, hand tracking only, <code>/Game/ColdStart/…</code>). Those are the blue segments in chart&nbsp;2: level build and MVP on 4–5 Nov, three commits of Belter materials and UI audio on 6 Nov, the ISDK migration on 7–9 Nov, then the submission gameplay video on 15 Nov. The single amber segment is the Knight Quest check-in <code>70b0f94</code> on 29 Nov; grey is jam setup, admin and documentation.
+<br><br>
+<b>Scope cut on 4 December.</b> Two issues were moved out of the milestone to protect the deadline: #32 (journal system, 8 points) and #33 (forest shrines, 5 points). Both carry a <code>postponed</code> label and no milestone, and they stay open so the work is visible rather than deleted. That took 13 points off the burn: 60 open became 47 and the burned ratio rose from 46% to 52%. They appear as dashed grey bars in chart 3.
+<br><br>
+<b>And then the defects came in.</b> The same day, three real defects found during headset testing were filed against the milestone — #45 the horse floats and sinks under the terrain (5), #46 the cat cannot lead toward the castle and its meow is 2D (5), #47 the checker material aliases at 1 cm (2). Twelve points back in, so the milestone now stands at 110 points with 59 open and burned at 46% — the cut bought thirteen points of headroom and the defects spent twelve of them. Every one of those three is a defect in something already marked closed, which is exactly why they are counted rather than hidden.
+<br><br>
+<b>Merges.</b> There are none to draw. <code>git rev-list --merges --count HEAD</code> returns 0 and <code>gh pr list --state all</code> returns an empty list — no pull request has ever been opened on this repository, so every commit went straight onto <code>master</code>. The purple merge colour and the lane above the bars are empty by design and will fill in if merge commits are ever made.
+<br><br>
+<b>Not shown.</b> Local commit <code>70b0f94</code> (29 Nov) was authored on the workstation and only reached GitHub on 4 Dec, together with this page and a written record of the post-check-in work (<code>Docs/KnightQuest_Resolved_Work.html</code>). The commit counts in chart 2 are the code history through <code>70b0f94</code> and exclude documentation-only commits, so they do not drift every time a doc is touched.
+</p>
+
+<script>
+(function(){
+  var NS="http://www.w3.org/2000/svg";
+  function E(tag,a){var e=document.createElementNS(NS,tag);for(var k in a){e.setAttribute(k,a[k]);}return e;}
+  function T(p,x,y,s,a){var t=E("text",Object.assign({x:x,y:y},a||{}));t.textContent=s;p.appendChild(t);return t;}
+  function D(s){return Date.parse(s+"T00:00:00Z");}
+  var DAY=86400000;
+
+  /* ---------------- data ---------------- */
+  var ISSUES=[
+    {n:47,p:2,t:"M_CheckerArms checker aliases at 1 cm on device",c:false},
+    {n:46,p:5,t:"Cat cannot lead toward the castle and teleports; meow is 2D",c:false},
+    {n:45,p:5,t:"Horse floats and sinks under the terrain - traces miss",c:false},
+    {n:44,p:2,t:"Fix BP_SlimyCat null Rein Drive error flood",c:false},
+    {n:43,p:5,t:"Lighting and atmosphere pass",c:false},
+    {n:42,p:5,t:"Performance pass to 72 Hz on Quest 3",c:false},
+    {n:41,p:3,t:"On-device body tracking verification",c:false},
+    {n:40,p:3,t:"Accessibility control fallbacks",c:false},
+    {n:39,p:3,t:"VR comfort settings",c:false},
+    {n:38,p:2,t:"Cat vanish particle puff",c:false},
+    {n:37,p:5,t:"Victory beats: cat dissolve, xylophone pickup, return to menu",c:false},
+    {n:36,p:3,t:"Terrain speed variation",c:false},
+    {n:35,p:3,t:"Forest ambience audio",c:false},
+    {n:34,p:5,t:"Hoofbeat audio with tempo sync",c:false},
+    {n:33,p:5,t:"Forest shrines with candle lighting",c:false,x:true},
+    {n:32,p:8,t:"Journal system: page actor, text widget, entries",c:false,x:true},
+    {n:31,p:8,t:"Hip posting locomotion (deferred phase 7)",c:false},
+    {n:30,p:8,t:"Checkered blue knight arms via body tracking",c:true},
+    {n:29,p:2,t:"Xylophone prop",c:true},
+    {n:28,p:2,t:"Cat audio set",c:true},
+    {n:27,p:5,t:"Cat rubber-band companion AI",c:true},
+    {n:26,p:3,t:"Victory sequence: game mode, end screen, full track",c:true},
+    {n:25,p:3,t:"Opening title card sequence",c:true},
+    {n:24,p:2,t:"Starting camp",c:true},
+    {n:23,p:5,t:"Landscape, forest foliage and cull distance",c:true},
+    {n:22,p:3,t:"Castle landmark and gate victory trigger",c:true},
+    {n:21,p:3,t:"Rider point-of-view horse body",c:true},
+    {n:20,p:5,t:"Rein grab and single-hand steering",c:true},
+    {n:19,p:5,t:"Rein-based velocity locomotion (height to speed)",c:true},
+    {n:18,p:5,t:"Level, game mode and pawn spawn",c:true}
+  ];
+  var DAILY={"2026-10-29":{other:6},"2026-10-30":{other:14},"2026-10-31":{other:5},
+             "2026-11-01":{other:2},"2026-11-03":{other:1},
+             "2026-11-04":{cs:1},"2026-11-05":{cs:1},"2026-11-06":{cs:3},"2026-11-07":{cs:1},
+             "2026-11-08":{cs:2},"2026-11-09":{cs:1},"2026-11-15":{cs:1,other:2},
+             "2026-11-21":{other:1},"2026-11-29":{kq:1}};
+
+  var BACKLOG=D("2026-11-30"), TODAY=D("2026-12-04"), DUE=D("2026-12-07");
+  var REMAIN=[["2026-11-30",60],["2026-12-01",60],["2026-12-02",60],["2026-12-03",60],["2026-12-04",59]];
+
+  function vline(p,x,y1,y2,a){
+    p.appendChild(E("line",Object.assign({x1:x,y1:y1,x2:x,y2:y2},a||{})));
+  }
+
+  /* ---------------- 1. burndown ---------------- */
+  (function(){
+    var svg=document.getElementById("burndown");
+    var W=1040,H=300,L=58,R=168,TOP=16,BOT=46;
+    var maxY=60;
+    var x=function(d){return L+(d-BACKLOG)/(DUE-BACKLOG)*(W-L-R);};
+    var y=function(v){return TOP+(1-v/maxY)*(H-TOP-BOT);};
+    var p=E("g",{}); svg.appendChild(p);
+
+    for(var v=0;v<=maxY;v+=15){
+      p.appendChild(E("line",{x1:L,y1:y(v),x2:W-R,y2:y(v),stroke:"#e8edf2","stroke-width":1}));
+      T(p,L-10,y(v)+4,String(v),{"text-anchor":"end","font-size":"11px",fill:"#5b6570"});
+    }
+    T(p,14,TOP+4,"pts",{"font-size":"11px",fill:"#5b6570"});
+
+    for(var d=BACKLOG;d<=DUE;d+=DAY){
+      var dt=new Date(d),lbl=dt.getUTCDate()+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][dt.getUTCMonth()];
+      T(p,x(d),H-BOT+18,lbl,{"text-anchor":"middle","font-size":"11px",fill:"#5b6570"});
+    }
+
+    /* ideal */
+    p.appendChild(E("line",{x1:x(BACKLOG),y1:y(60),x2:x(DUE),y2:y(0),
+      stroke:"#4a90e2","stroke-width":2,"stroke-dasharray":"7 5","opacity":"0.9"}));
+    T(p,x(DUE)-6,y(6)-8,"ideal → 0 by 7 Dec",{"text-anchor":"end","font-size":"11px",fill:"#4a90e2"});
+
+    /* actual */
+    var pts=REMAIN.map(function(r){return [x(D(r[0])),y(r[1])];});
+    var path="M"+pts.map(function(q){return q[0]+","+q[1];}).join(" L");
+    p.appendChild(E("path",{d:path,fill:"none",stroke:"#b87700","stroke-width":3,"stroke-linejoin":"round"}));
+    pts.forEach(function(q){p.appendChild(E("circle",{cx:q[0],cy:q[1],r:4,fill:"#ffffff",stroke:"#b87700","stroke-width":3}));});
+
+    /* today marker */
+    vline(p,x(TODAY),TOP,H-BOT,{stroke:"#9aa5b1","stroke-width":1,"stroke-dasharray":"3 4"});
+    T(p,x(TODAY),TOP-4,"today",{"text-anchor":"middle","font-size":"11px",fill:"#5b6570"});
+
+    /* callout */
+    var bx=x(D("2026-12-01")),by=y(60);
+    T(p,bx+14,by-16,"no points burned — the plateau is real",{"font-size":"12px",fill:"#1b1f24","font-weight":"600"});
+    T(p,bx+14,by-2,"60 open, 13 cut as postponed, 12 filed as new defects",{"font-size":"11px",fill:"#5b6570"});
+    T(p,x(D("2026-12-04"))+10,y(59)+4,"59",{"font-size":"13px",fill:"#b87700","font-weight":"600"});
+    T(p,x(D("2026-12-04"))+10,y(59)+18,"15 issues",{"font-size":"11px",fill:"#5b6570"});
+  })();
+
+  /* ---------------- 2. activity ---------------- */
+  (function(){
+    var svg=document.getElementById("activity");
+    var W=1040,H=260,L=58,R=24,TOP=34,BOT=56;
+    var a0=D("2026-10-29"),a1=D("2026-12-07");
+    var x=function(d){return L+(d-a0)/(a1-a0)*(W-L-R);};
+    var maxC=14, plotH=H-TOP-12-BOT;
+    var y=function(v){return TOP+12+(1-v/maxC)*plotH;};
+    var p=E("g",{}); svg.appendChild(p);
+
+    /* merge lane - reserved, empty while the repo has no merge commits */
+    T(p,14,TOP+4,"merges",{"font-size":"10px",fill:"#7b68ee","font-weight":"600"});
+    p.appendChild(E("line",{x1:L,y1:TOP,x2:W-R,y2:TOP,stroke:"#e3e8ee","stroke-width":1}));
+
+    for(var v=0;v<=maxC;v+=7){
+      p.appendChild(E("line",{x1:L,y1:y(v),x2:W-R,y2:y(v),stroke:"#e8edf2","stroke-width":1}));
+      T(p,L-10,y(v)+4,String(v),{"text-anchor":"end","font-size":"11px",fill:"#5b6570"});
+    }
+    T(p,L-10,y(maxC)+4,"commits",{"text-anchor":"end","font-size":"10px",fill:"#5b6570"});
+
+    var bw=Math.max(6,(W-L-R)/41);
+    var ORDER=[["other","#9aa5b1"],["cs","#4a90e2"],["kq","#b87700"]];
+    for(var k in DAILY){
+      var d=DAILY[k], cx=x(D(k)), base=y(0), total=0;
+      ORDER.forEach(function(o){
+        var n=d[o[0]]||0; if(!n){return;}
+        var h=plotH*(n/maxC);
+        p.appendChild(E("rect",{x:cx-bw/2,y:base-h,width:bw,height:h,fill:o[1]}));
+        base-=h; total+=n;
+      });
+      if(total>=5){T(p,cx,base-5,String(total),{"text-anchor":"middle","font-size":"10px",fill:"#5b6570"});}
+    }
+
+    /* month ticks */
+    [["2026-10-29","29 Oct"],["2026-11-05","5 Nov"],["2026-11-12","12 Nov"],["2026-11-19","19 Nov"],
+     ["2026-11-26","26 Nov"],["2026-12-03","3 Dec"]].forEach(function(t){
+      T(p,x(D(t[0])),H-BOT+18,t[1],{"text-anchor":"middle","font-size":"11px",fill:"#5b6570"});
+    });
+
+    function marker(date,label,col){
+      vline(p,x(date),TOP+2,H-BOT+2,{stroke:col,"stroke-width":1.5,"stroke-dasharray":"4 4"});
+      T(p,x(date),TOP-8,label,{"text-anchor":"middle","font-size":"11px",fill:col,"font-weight":"600"});
+    }
+    marker("2026-11-30","backlog filed","#7b68ee");
+    marker("2026-12-04","today","#5b6570");
+    marker("2026-12-07","deadline","#c0392b");
+
+    T(p,x(D("2026-12-01"))+8,H-BOT-18,"no commits in this stretch",{"font-size":"11px",fill:"#c0392b"});
+
+    /* legend */
+    var lx=L, ly=H-12;
+    [["#9aa5b1","setup / admin / docs (31)"],["#4a90e2","Cold Start v2 (10)"],
+     ["#b87700","Knight Quest (1)"],["#7b68ee","merges (0)"]].forEach(function(o){
+      p.appendChild(E("rect",{x:lx,y:ly-9,width:10,height:10,fill:o[0],rx:2}));
+      T(p,lx+15,ly,o[1],{"font-size":"11px",fill:"#5b6570"});
+      lx+=215;
+    });
+  })();
+
+  /* ---------------- 3. gantt ---------------- */
+  (function(){
+    var svg=document.getElementById("gantt");
+    var W=1040,L=356,R=26,TOP=34,BOT=40,ROW=21;
+    var rows=ISSUES.length, H=TOP+rows*ROW+BOT;
+    svg.setAttribute("viewBox","0 0 "+W+" "+H); svg.setAttribute("height",H);
+
+    var g0=D("2026-11-30"),g1=D("2026-12-07");
+    var x=function(d){return L+(d-g0)/(g1-g0)*(W-L-R);};
+    var p=E("g",{}); svg.appendChild(p);
+
+    for(var d=g0;d<=g1;d+=DAY){
+      vline(p,x(d),TOP-8,TOP+rows*ROW,{stroke:"#eef2f6","stroke-width":1});
+      var dt=new Date(d),lbl=dt.getUTCDate()+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][dt.getUTCMonth()];
+      T(p,x(d),TOP-12,lbl,{"text-anchor":"middle","font-size":"11px",fill:"#5b6570"});
+    }
+
+    vline(p,x(TODAY),TOP-8,TOP+rows*ROW,{stroke:"#5b6570","stroke-width":1.5,"stroke-dasharray":"4 4"});
+    vline(p,x(DUE),TOP-8,TOP+rows*ROW,{stroke:"#c0392b","stroke-width":1.5,"stroke-dasharray":"4 4"});
+    T(p,x(DUE)-4,TOP+rows*ROW+22,"deadline 7 Dec",{"text-anchor":"end","font-size":"11px",fill:"#c0392b","font-weight":"600"});
+    T(p,x(TODAY)-6,TOP+rows*ROW+22,"today",{"text-anchor":"end","font-size":"11px",fill:"#5b6570"});
+
+    rows=ISSUES.length;
+    ISSUES.forEach(function(it,i){
+      var yy=TOP+i*ROW, mid=yy+ROW/2;
+      if(i%2===0){p.appendChild(E("rect",{x:0,y:yy,width:W,height:ROW,fill:"#fafbfc"}));}
+      var label="#"+it.n;
+      T(p,12,mid+4,label,{"font-size":"11.5px",fill:"#5b6570"});
+      T(p,46,mid+4,it.p+"p",{"font-size":"11px",fill:"#5b6570"});
+      var title=it.t;
+      if(title.length>45){title=title.slice(0,44)+"\u2026";}
+      T(p,82,mid+4,title,{"font-size":"11.5px",fill:"#1b1f24"});
+
+      if(it.x){
+        /* postponed — out of the milestone, dashed grey, no progress */
+        p.appendChild(E("rect",{x:x(g0),y:yy+5,width:Math.max(4,x(DUE)-x(g0)),height:ROW-10,
+          fill:"none",stroke:"#8b94a3","stroke-width":1.4,"stroke-dasharray":"5 4",rx:2,"opacity":"0.85"}));
+        T(p,x(DUE)-8,mid+4,"postponed",{"text-anchor":"end","font-size":"10px",fill:"#8b94a3","font-weight":"600"});
+      }else if(it.c){
+        /* closed on 30 Nov — a short bar, then a closed dot */
+        var xc=x(g0);
+        p.appendChild(E("rect",{x:xc,y:yy+5,width:Math.max(4,x(D("2026-12-01"))-xc),height:ROW-10,
+          fill:"#41a161",rx:2}));
+        p.appendChild(E("circle",{cx:x(D("2026-12-01")),cy:mid,r:3.5,fill:"#41a161"}));
+      }else{
+        p.appendChild(E("rect",{x:x(g0),y:yy+5,width:Math.max(4,x(TODAY)-x(g0)),height:ROW-10,
+          fill:"#b87700",rx:2}));
+        p.appendChild(E("circle",{cx:x(TODAY),cy:mid,r:3.5,fill:"#b87700"}));
+      }
+    });
+  })();
+})();
+</script>
+</body>
+</html>

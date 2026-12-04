@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BP_VRPawn_ISDK &mdash; Hand Tracking Reference</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --ink: #1d2129;
+    --muted: #5b6472;
+    --rule: #dfe3e9;
+    --accent: #2171b5;
+    --warn-bg: #fdf4e3;
+    --warn-rule: #d9a13a;
+    --code-bg: #1e2430;
+    --code-ink: #d6e2f0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 48px 28px 96px; }
+  header.page { border-bottom: 3px solid var(--accent); padding-bottom: 20px; margin-bottom: 36px; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 15px; margin: 0; }
+  .meta { color: var(--muted); font-size: 13px; margin-top: 14px; }
+  h2 { font-size: 21px; margin: 44px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+  h3 { font-size: 16px; margin: 26px 0 8px; }
+  p { margin: 10px 0; }
+  code, kbd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: #eef1f5;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-ink);
+    padding: 16px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  pre code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; background: var(--panel); font-size: 14.5px; }
+  th, td { text-align: left; padding: 10px 12px; border: 1px solid var(--rule); vertical-align: top; }
+  th { background: #eceff3; font-weight: 600; }
+  td code { white-space: nowrap; }
+  .callout {
+    background: var(--warn-bg);
+    border-left: 4px solid var(--warn-rule);
+    padding: 14px 18px;
+    border-radius: 0 6px 6px 0;
+    margin: 18px 0;
+  }
+  .callout strong { color: #8a5a00; }
+  .diagram { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 12px; overflow-x: auto; }
+  .diagram svg { display: block; max-width: 100%; height: auto; }
+  ol, ul { margin: 10px 0; padding-left: 22px; }
+  li { margin: 6px 0; }
+  footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 13px; }
+  .note { color: var(--muted); font-size: 13.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="page">
+  <h1>BP_VRPawn_ISDK &mdash; How Hand Tracking Works</h1>
+  <p class="sub">Cold Start / BulldogMegaJam &mdash; Meta Quest 3, hand tracking only, no controllers, no locomotion.</p>
+  <p class="meta">Unreal Engine 5.8.4 &middot; Blueprint-only project &middot; Plugins: OpenXR, OpenXRHandTracking, MetaXR, OculusXR, OculusInteraction</p>
+</header>
+
+<h2>1. Where the pawn gets its hands</h2>
+
+<p>Hand tracking here is <strong>entirely native plugin code</strong>. <code>BP_VRPawn_ISDK</code>&rsquo;s <code>BeginPlay</code> and <code>Tick</code> graphs are both completely empty &mdash; the only Blueprint logic on the pawn is the menu-gesture sphere overlap. Everything else is ISDK components attached in the construction script.</p>
+
+<p>The pawn is <code>/Game/ColdStart/Blueprints/BP_VRPawn_ISDK</code> (parent class <code>Pawn</code>), and it is reachable only through the level&rsquo;s GameMode override:</p>
+
+<table>
+  <thead><tr><th>Step</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td><code>L_ColdStart_V2</code> World Settings &rarr; GameMode Override</td><td><code>BP_ColdStartGameMode</code> &mdash; <code>/Game/DirectorsCut/ColdStart/Blueprints/BP_ColdStartGameMode</code></td></tr>
+    <tr><td><code>BP_ColdStartGameMode</code> &rarr; Default Pawn Class</td><td><strong><code>BP_VRPawn_ISDK</code></strong> &mdash; <code>/Game/ColdStart/Blueprints/BP_VRPawn_ISDK</code></td></tr>
+    <tr><td><code>BP_ColdStartGameMode</code> &rarr; Player Controller Class</td><td><code>PlayerController</code> (engine class, unmodified)</td></tr>
+    <tr><td>Project-wide <code>GlobalDefaultGameMode</code></td><td><code>BP_XRGameMode</code> &mdash; <em>overridden by the level, so it does not run here</em></td></tr>
+  </tbody>
+</table>
+
+<p>Component tree:</p>
+
+<pre><code>BP_VRPawn_ISDK (Pawn)
+  PawnRoot (SceneComponent)
+    MotionController_Left  (MotionControllerComponent)
+      MenuGesture_L_Hand   (SphereComponent)
+      LeftHandRig          (IsdkHandRigComponentLeft)
+    MotionController_Right (MotionControllerComponent)
+      MenuGesture_R        (SphereComponent)
+      RightHandRig         (IsdkHandRigComponentRight)
+    VRCamera               (CameraComponent)</code></pre>
+
+<table>
+  <thead><tr><th>Component</th><th>Class</th><th>Role</th></tr></thead>
+  <tbody>
+    <tr><td><code>RightHandRig</code></td><td><code>IsdkHandRigComponentRight</code><br><span class="note">/Script/OculusInteractionPrebuilts</span></td><td>Per-hand rig root. Tags <code>Isdk.Flag.Handedness.Right</code> + <code>Isdk.Type.Device.Hand</code>; sockets: ray at <code>Wrist</code>, poke at <code>Index Tip</code>, grabber at <code>Wrist</code></td></tr>
+    <tr><td><code>HandVisualsRight</code></td><td><code>IsdkHandVisualsRigComponentRight</code></td><td>The synthetic hand skeletal mesh, posed per joint each frame. <code>HandVisibilityMode = Manual</code></td></tr>
+    <tr><td><code>PinchGrabRecognizer</code></td><td><code>IsdkHandFingerPinchGrabRecognizer</code></td><td>Thumb-to-fingertip distance &rarr; grab strength</td></tr>
+    <tr><td><code>PalmGrabRecognizer</code></td><td><code>IsdkHandPalmGrabRecognizer</code></td><td>Open-palm grip &rarr; grab strength</td></tr>
+    <tr><td><code>RayInteraction</code></td><td><code>IsdkRayInteractionRigComponent</code></td><td>Far ray from the wrist</td></tr>
+    <tr><td><code>PokeInteraction</code></td><td><code>IsdkPokeInteractionRigComponent</code></td><td>Near poke from the index tip</td></tr>
+    <tr><td><code>GrabInteraction</code></td><td><code>IsdkGrabInteractionRigComponent</code></td><td>Direct grab at the wrist</td></tr>
+    <tr><td><code>InputActions</code></td><td><code>IsdkInputActionsRigComponent</code></td><td><code>bAutoBindInputActions = True</code> &mdash; pinch / select become input events</td></tr>
+    <tr><td><code>InteractionGroup</code></td><td><code>IsdkInteractionGroupRigComponent</code></td><td>Arbitrates which interactor wins on a given frame</td></tr>
+  </tbody>
+</table>
+
+<p>The rig reports <code>HmdDataSource = None</code>: the hand is positioned by being parented under the motion controller component rather than by an HMD-relative data source.</p>
+
+<h2>2. The data path</h2>
+
+<div class="diagram">
+<svg viewBox="0 0 1060 660" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hand tracking data path from Quest 3 cameras to ISDK rig components">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7c8698"/>
+    </marker>
+    <style>
+      .box  { stroke-width: 1.4; rx: 7; }
+      .t1   { font: 600 15px system-ui, sans-serif; fill: #ffffff; }
+      .t2   { font: 12.5px system-ui, sans-serif; fill: #ffffff; opacity: .88; }
+      .t3   { font: 600 15px system-ui, sans-serif; fill: #1d2129; }
+      .t4   { font: 12.5px system-ui, sans-serif; fill: #5b6472; }
+      .wire { stroke: #7c8698; stroke-width: 1.6; fill: none; marker-end: url(#arw); }
+      .bus  { stroke: #7c8698; stroke-width: 1.6; fill: none; }
+      .lane { font: 11px ui-monospace, monospace; fill: #8b94a3; letter-spacing: .08em; }
+    </style>
+  </defs>
+
+  <text class="lane" x="60" y="14">RUNTIME &rarr; ENGINE &rarr; ISDK</text>
+
+  <rect class="box" x="60" y="26" width="360" height="52" fill="#4a90e2" stroke="#2171b5"/>
+  <text class="t1" x="78" y="48">Quest 3 cameras</text>
+  <text class="t2" x="78" y="67">inside-out optical hand tracking, no controllers</text>
+
+  <rect class="box" x="60" y="112" width="360" height="52" fill="#4a90e2" stroke="#2171b5"/>
+  <text class="t1" x="78" y="134">Oculus OpenXR runtime</text>
+  <text class="t2" x="78" y="153">publishes XR_EXT_hand_tracking joint poses</text>
+
+  <rect class="box" x="60" y="198" width="360" height="52" fill="#7b68ee" stroke="#6a5acd"/>
+  <text class="t1" x="78" y="220">OpenXRHandTracking plugin</text>
+  <text class="t2" x="78" y="239">UOpenXRHandTracking &mdash; engine-side hand tracker</text>
+
+  <rect class="box" x="60" y="284" width="360" height="52" fill="#7b68ee" stroke="#6a5acd"/>
+  <text class="t1" x="78" y="306">IsdkFromOpenXRHandDataSource</text>
+  <text class="t2" x="78" y="325">polls joints each frame, resolves the root pose</text>
+
+  <rect class="box" x="60" y="370" width="360" height="52" fill="#41a161" stroke="#228b22"/>
+  <text class="t1" x="78" y="392">IsdkHandRigComponentRight</text>
+  <text class="t2" x="78" y="411">handedness + device flags, interactor sockets</text>
+
+  <path class="wire" d="M 240 78 L 240 112"/>
+  <path class="wire" d="M 240 164 L 240 198"/>
+  <path class="wire" d="M 240 250 L 240 284"/>
+  <path class="wire" d="M 240 336 L 240 370"/>
+
+  <path class="wire" d="M 240 422 L 240 462"/>
+  <path class="bus"  d="M 240 462 L 870 462"/>
+  <path class="wire" d="M 240 462 L 240 496"/>
+  <path class="wire" d="M 555 462 L 555 496"/>
+  <path class="wire" d="M 870 462 L 870 496"/>
+
+  <rect class="box" x="60" y="496" width="360" height="72" fill="#41a161" stroke="#228b22"/>
+  <text class="t1" x="78" y="520">IsdkHandVisualsRigComponentRight</text>
+  <text class="t2" x="78" y="539">synthetic hand mesh, posed per frame</text>
+  <text class="t2" x="78" y="556">HandVisibilityMode = Manual</text>
+
+  <rect class="box" x="375" y="496" width="360" height="72" fill="#b87700" stroke="#ff8c00"/>
+  <text class="t1" x="393" y="520">Pinch / Palm Grab Recognizers</text>
+  <text class="t2" x="393" y="539">joint geometry &rarr; grab strength</text>
+  <text class="t2" x="393" y="556">&rarr; IsdkInputActionsRigComponent</text>
+
+  <rect class="box" x="690" y="496" width="360" height="72" fill="#d15858" stroke="#e74c3c"/>
+  <text class="t1" x="708" y="520">Ray / Poke / Grab interactors</text>
+  <text class="t2" x="708" y="539">one winner per frame</text>
+  <text class="t2" x="708" y="556">&rarr; IsdkInteractionGroupRigComponent</text>
+</svg>
+</div>
+
+<ol>
+  <li><strong>Runtime.</strong> Quest 3&rsquo;s cameras track the hands and the Oculus OpenXR runtime exposes the joint set through <code>XR_EXT_hand_tracking</code> (plus <code>XR_EXT_hand_interaction</code> for pinch/aim poses).</li>
+  <li><strong>Engine.</strong> Epic&rsquo;s <code>OpenXRHandTracking</code> plugin registers the extension and feeds a hand tracker that Blueprint and native code can both read.</li>
+  <li><strong>ISDK.</strong> <code>IsdkFromOpenXRHandDataSource</code> polls that tracker, composes the wrist pose into world space, and hands the joint array to <code>IsdkHandRigComponentRight</code>.</li>
+  <li><strong>Rig.</strong> The rig drives the synthetic hand mesh, derives grab strength from joint geometry, and forwards interactions to the interaction group. No Blueprint involvement at any step.</li>
+</ol>
+
+<h2>3. Opt-in happens on the manifest, not in Blueprint</h2>
+
+<p>Before any of the above can run, the app has to declare hand tracking. That is driven by the Oculus XR runtime settings in <code>Config/DefaultEngine.ini</code>:</p>
+
+<pre><code>[/Script/OculusXRHMD.OculusXRHMDRuntimeSettings]
+HandTrackingSupport=HandsOnly
+HandTrackingFrequency=HIGH
+HandTrackingVersion=V2</code></pre>
+
+<p>These write the manifest entries the runtime reads &mdash; <code>oculus.software.handtracking</code> together with <code>com.oculus.handtracking.frequency</code> and <code>com.oculus.handtracking.version</code>. With <code>HandsOnly</code> the controllers are never tracked, even if the player picks one up, which is the behaviour this scenario depends on.</p>
+
+<h2>4. The gotcha that hid the hands</h2>
+
+<div class="callout">
+  <p><strong>Symptom:</strong> hands were never drawn in any level, while hand-tracking gestures still fired &mdash; so joint data was valid and only the visuals were missing.</p>
+  <p><strong>Cause:</strong> the ISDK&rsquo;s tracked-data-source rigs only treat a hand as &ldquo;connected&rdquo; when the <em>current OpenXR interaction profile</em> is exactly <code>/interaction_profiles/ext/hand_interaction_ext</code>. Neither Epic&rsquo;s OpenXR plugin nor MetaXRInteraction binds that profile in this project, so the gate can never open. With <code>HandVisibilityMode == SyntheticOnly</code> both hand visuals were then hidden every frame &mdash; silently, with no log line.</p>
+  <p><strong>Fix in place:</strong> <code>HandVisibilityMode = Manual</code> on <code>HandVisualsLeft</code> and <code>HandVisualsRight</code>, which makes the automatic visibility update early-return and lets the components keep their own flags (SyntheticHandVisual visible, TrackedHandVisual hidden).</p>
+</div>
+
+<p>Note the class hierarchy trap: <code>UIsdkHandRigComponent : UIsdkRigComponent</code> &mdash; it is <em>not</em> a tracked-data-source rig, so the <code>HandVisibilityMode</code> property does not exist on the pawn&rsquo;s <code>LeftHandRig</code> / <code>RightHandRig</code>. It lives on the rig&rsquo;s native subobjects <code>HandVisualsLeft</code> / <code>HandVisualsRight</code> (<code>UIsdkHandVisualsRigComponent : UIsdkTrackedDataSourceRigComponent</code>).</p>
+
+<h2>5. Reference material</h2>
+
+<p class="note">Page titles and doc hosts rather than exact slugs &mdash; verify the URL by searching the title.</p>
+
+<table>
+  <thead><tr><th>Source</th><th>What it explains</th></tr></thead>
+  <tbody>
+    <tr><td>Khronos OpenXR spec &rarr; <code>XR_EXT_hand_tracking</code> (registry.khronos.org)</td><td>The mechanism itself: 26-joint layout, joint sets, <code>XrHandJointLocationEXT</code>, <code>XR_EXT_hand_interaction</code>, and how an app declares hand tracking</td></tr>
+    <tr><td>Meta Horizon Docs &rarr; Unity &rarr; <strong>Hand Tracking</strong></td><td>Definitive walkthrough of joint data, hand scale and the manifest keys <code>handtracking.frequency</code> / <code>handtracking.version</code> &mdash; the same keys the ini above drives</td></tr>
+    <tr><td>Meta Horizon Docs &rarr; Native &rarr; <strong>Hand Tracking</strong></td><td>The OpenXR / C++ view of the same feature, closest to what the Unreal plugins consume</td></tr>
+    <tr><td>Meta Horizon Docs &rarr; Unreal &rarr; <strong>Meta XR plugin setup</strong></td><td><code>OculusXRHandComponent</code> &mdash; the other route (raw joint component), which this pawn does not use</td></tr>
+    <tr><td>Meta Horizon Docs &rarr; Unity &rarr; <strong>Interaction SDK / Hand Tracking</strong></td><td>Best explanation of the ISDK rig concept: visuals rig + interactors + grab recognizers. The Unreal <code>OculusInteraction</code> plugin mirrors it</td></tr>
+    <tr><td>Epic docs &rarr; <strong>OpenXR Hand Tracking</strong> (dev.epicgames.com, Platforms &rarr; XR)</td><td>What Epic&rsquo;s <code>OpenXRHandTracking</code> plugin does with the extension</td></tr>
+    <tr><td>Unity <strong>XR Hands</strong> package manual (<code>com.unity.xr.hands</code>)</td><td>The Unity-side equivalent: <code>XRHandSubsystem</code>, <code>XRHandJoint</code> &mdash; useful for comparing API shape</td></tr>
+  </tbody>
+</table>
+
+<h2>6. Reading the actual implementation</h2>
+
+<p>The most accurate reference for this pawn is the plugin source already in the repo, <code>Plugins/MetaXRInteraction</code>:</p>
+
+<ul>
+  <li><code>IsdkDataSourcesOpenXR/Private/DataSources/IsdkFromOpenXRHandDataSource.cpp</code> &mdash; joint polling and the root-pose connection gate</li>
+  <li><code>OculusInteraction/Private/IsdkFunctionLibrary.cpp</code> &mdash; <code>IsHandInteractionProfile</code> and the interaction-profile comparison</li>
+  <li><code>OculusInteractionPrebuilts/Private/Rig/IsdkTrackedDataSourceRigComponent.cpp</code> &mdash; the frame-finished visibility update that hid the hands</li>
+</ul>
+
+<footer>
+  Generated for BulldogMegaJam &mdash; Cold Start. Source of truth is the project itself: re-read <code>BP_VRPawn_ISDK</code> and the plugin source before relying on any statement here.
+</footer>
+
+</div>
+</body>
+</html>

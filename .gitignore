@@ -344,3 +344,6 @@ update_*.ps1
 Game/Config/DefaultEditorPerProjectUserSettings.ini 
 concat_*.txt 
 Game/.Aura/ 
+
+# Docs reference pages are hand-written HTML, not generated - keep them tracked
+!Game/Docs/*.html
